@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="stylesheet" href="xterm.css">
+<script src="xterm.js"></script>
+<script src="xterm-addon-fit.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0d0f14; overflow: hidden; }
+  #app { display: flex; flex-direction: column; height: 100%; }
+  #term { flex: 1; min-height: 0; padding: 4px 4px 0 4px; }
+  #keys {
+    display: flex; overflow-x: auto; gap: 4px; padding: 6px 4px;
+    background: #141720; border-top: 1px solid #1e2433;
+    scrollbar-width: none; -webkit-user-select: none; user-select: none;
+  }
+  #keys::-webkit-scrollbar { display: none; }
+  #keys button {
+    flex: 0 0 auto; min-width: 42px; height: 36px; padding: 0 10px;
+    background: #1e2433; color: #e2e8f0; border: 1px solid #2a3245; border-radius: 6px;
+    font: 600 13px monospace; touch-action: manipulation;
+  }
+  #keys button:active { background: #2a3245; }
+  #keys button.on { background: #4af2a1; color: #0d0f14; border-color: #4af2a1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="term"></div>
+  <div id="keys">
+    <button data-k="esc">ESC</button>
+    <button data-mod="ctrl" id="ctrl">CTRL</button>
+    <button data-mod="alt" id="alt">ALT</button>
+    <button data-k="tab">TAB</button>
+    <button data-k="up">↑</button>
+    <button data-k="down">↓</button>
+    <button data-k="left">←</button>
+    <button data-k="right">→</button>
+    <button data-k="/">/</button>
+    <button data-k="-">-</button>
+    <button data-k="|">|</button>
+    <button data-k="~">~</button>
+    <button data-k="home">HOME</button>
+    <button data-k="end">END</button>
+    <button data-k="pgup">PGUP</button>
+    <button data-k="pgdn">PGDN</button>
+    <button data-k="^c">^C</button>
+    <button data-k="^d">^D</button>
+    <button data-k="^z">^Z</button>
+    <button data-act="fontdown">A−</button>
+    <button data-act="fontup">A+</button>
+    <button data-act="kbd">⌨</button>
+  </div>
+</div>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var fontSize = parseInt(params.get('font') || '13', 10);
+
+  var term = new Terminal({
+    cursorBlink: true,
+    fontFamily: "'DejaVu Sans Mono', 'Droid Sans Mono', monospace",
+    fontSize: fontSize,
+    scrollback: 5000,
+    allowProposedApi: true,
+    theme: {
+      background: '#0d0f14', foreground: '#e2e8f0', cursor: '#4af2a1',
+      selectionBackground: '#2a3245',
+      green: '#4af2a1', brightGreen: '#4af2a1', cyan: '#2dd4bf',
+      red: '#fc8181', yellow: '#f6e05e'
+    }
+  });
+  var fit = new FitAddon.FitAddon();
+  term.loadAddon(fit);
+  term.open(document.getElementById('term'));
+
+  var mods = { ctrl: false, alt: false };
+  function setMod(name, v) {
+    mods[name] = v;
+    document.getElementById(name).classList.toggle('on', v);
+  }
+
+  // apply sticky CTRL/ALT from the key bar to the next typed key
+  function applyMods(data) {
+    if (mods.ctrl && data.length === 1) {
+      var c = data.toUpperCase().charCodeAt(0);
+      if (c >= 64 && c <= 95) data = String.fromCharCode(c - 64);
+      else if (data === ' ') data = '\x00';
+      else if (data === '?') data = '\x7f';
+    }
+    if (mods.alt) data = '\x1b' + data;
+    if (mods.ctrl) setMod('ctrl', false);
+    if (mods.alt) setMod('alt', false);
+    return data;
+  }
+
+  function send(data) { Android.onInput(data); }
+
+  term.onData(function (d) { send(applyMods(d)); });
+
+  var SEQ = {
+    esc: '\x1b', tab: '\t',
+    up: '\x1b[A', down: '\x1b[B', right: '\x1b[C', left: '\x1b[D',
+    home: '\x1b[H', end: '\x1b[F', pgup: '\x1b[5~', pgdn: '\x1b[6~',
+    '^c': '\x03', '^d': '\x04', '^z': '\x1a'
+  };
+
+  document.querySelectorAll('#keys button').forEach(function (b) {
+    // keep focus (and the soft keyboard) on the terminal
+    b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    b.addEventListener('touchstart', function (e) { e.preventDefault(); b.click(); }, { passive: false });
+    b.addEventListener('click', function () {
+      var k = b.dataset.k, m = b.dataset.mod, a = b.dataset.act;
+      if (m) { setMod(m, !mods[m]); return; }
+      if (a === 'kbd') { term.focus(); Android.toggleKeyboard(); return; }
+      if (a === 'fontup' || a === 'fontdown') {
+        fontSize = Math.max(6, Math.min(40, fontSize + (a === 'fontup' ? 1 : -1)));
+        term.options.fontSize = fontSize;
+        Android.onFontSize(fontSize);
+        doFit();
+        return;
+      }
+      if (k) {
+        var s = SEQ[k] !== undefined ? SEQ[k] : k;
+        // alt/ctrl apply to arrow keys too (e.g. ALT+← for word jumps)
+        if (mods.alt) { s = '\x1b' + s; setMod('alt', false); }
+        if (mods.ctrl && s.length === 1) s = applyMods(s); else setMod('ctrl', false);
+        send(s);
+      }
+    });
+  });
+
+  var lastCols = 0, lastRows = 0;
+  function doFit() {
+    try { fit.fit(); } catch (e) {}
+    if (term.cols !== lastCols || term.rows !== lastRows) {
+      lastCols = term.cols; lastRows = term.rows;
+      Android.onResize(term.cols, term.rows);
+    }
+  }
+  var fitTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(doFit, 80);
+  });
+
+  // ── called from Kotlin ──
+  function b64ToBytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  window.termWrite = function (b64) { term.write(b64ToBytes(b64)); };
+  window.termFocus = function () { term.focus(); };
+
+  doFit();
+  term.focus();
+  Android.ready(term.cols, term.rows);
+})();
+</script>
+</body>
+</html>

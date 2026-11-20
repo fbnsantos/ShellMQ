@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="Broker MQTT">
+        <EditTextPreference
+            app:key="host"
+            app:title="Endereço do broker"
+            app:dialogMessage="Hostname ou IP (ex: mqtt.example.com)"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="port"
+            app:title="Porta"
+            app:defaultValue="1883"
+            app:dialogMessage="1883 (TCP) ou 8883 (TLS)"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="tls"
+            app:title="TLS"
+            app:summary="Ligação encriptada (normalmente porta 8883)"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="tls_insecure"
+            app:dependency="tls"
+            app:title="Aceitar certificados não verificados"
+            app:summary="Para brokers com certificado self-signed. Inseguro."
+            app:defaultValue="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Autenticação">
+        <EditTextPreference
+            app:key="username"
+            app:title="Utilizador"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="password"
+            app:title="Password" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Terminal">
+        <EditTextPreference
+            app:key="font_size"
+            app:title="Tamanho da letra"
+            app:defaultValue="13"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="set_ps1"
+            app:title="Prompt mole"
+            app:summary="Define um PS1 colorido [mole:dispositivo] ao abrir a sessão"
+            app:defaultValue="true" />
+    </PreferenceCategory>
+</PreferenceScreen>
