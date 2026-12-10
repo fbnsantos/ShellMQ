@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">mole</string>
+    <string name="settings">Definições</string>
+    <string name="connect_by_id">Ligar por ID…</string>
+    <string name="device_id">ID do dispositivo</string>
+    <string name="connect">Ligar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="no_broker">Nenhum broker configurado.\nAbra as Definições para indicar o servidor MQTT.</string>
+    <string name="open_settings">Abrir definições</string>
+    <string name="no_devices">À procura de dispositivos…\nOs dispositivos aparecem aqui automaticamente quando ficam online.</string>
+    <string name="device_offline">Dispositivo offline</string>
+    <string name="leave_title">Sair da sessão</string>
+    <string name="leave_msg">Pode apenas desligar (a shell continua a correr no servidor) ou terminar a sessão (envia \"exit\").</string>
+    <string name="leave_disconnect">Desligar</string>
+    <string name="leave_exit">Terminar (exit)</string>
+    <string name="show_offline">Mostrar offline</string>
+</resources>
