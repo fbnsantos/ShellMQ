@@ -123,7 +123,7 @@ class MoleServer:
 
     def _on_connect(self, client, userdata, flags, rc, properties=None):
         if rc != 0:
-            log.error("Failed to connect to broker: rc=%d", rc)
+            log.error("Failed to connect to broker: rc=%s", rc)
             return
         log.info("Connected to broker %s:%d", self.broker, self.port)
         client.subscribe(f"shell/{self.device_id}/control/new", qos=1)
@@ -144,11 +144,14 @@ class MoleServer:
 
         self._publish_presence()
 
-    def _on_disconnect(self, client, userdata, rc, properties=None):
+    def _on_disconnect(self, client, userdata, *args):
+        # paho v1: (rc,)  paho v2: (flags, reason_code, properties)
+        rc = args[1] if len(args) >= 2 else args[0]
+        rc = getattr(rc, "value", rc)
         if rc == 0:
             log.info("Disconnected from broker")
             return
-        log.warning("Disconnected from broker (rc=%d), reconnecting...", rc)
+        log.warning("Disconnected from broker (rc=%s), reconnecting...", rc)
 
     def _on_message(self, client, userdata, msg):
         topic = msg.topic
@@ -525,7 +528,9 @@ def main():
                         help="MQTT password (default: $MOLE_PASSWORD; prefer the "
                              "variable, arguments are visible in ps)")
     parser.add_argument("--tls", action="store_true",
-                        help="Enable TLS (default port changes to 8883)")
+                        help="Enable TLS (port 1883 changes to --tls-port)")
+    parser.add_argument("--tls-port", type=int, default=int(os.environ.get("MOLE_TLS_PORT") or 8883),
+                        help="Port used with --tls when --port is left at 1883 (default: $MOLE_TLS_PORT or 8883; use 1883 for brokers with TLS on 1883)")
     parser.add_argument("--shell", default="/bin/bash",
                         help="Shell to expose")
     parser.add_argument("--session-timeout", type=int, default=600,
@@ -539,7 +544,7 @@ def main():
         logging.getLogger().setLevel(logging.DEBUG)
 
     if args.tls and args.port == 1883:
-        args.port = 8883
+        args.port = args.tls_port
 
     log.info("Device ID: %s", args.device_id)
 

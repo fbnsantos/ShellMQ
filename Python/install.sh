@@ -14,6 +14,8 @@
 #   --password    MQTT password              (optional)
 #   --shell       Shell to expose            (default: /bin/bash)
 #   --tls         Enable TLS
+#   --tls-port    Port used with --tls when --port is 1883 (default: 8883;
+#                 use 1883 for brokers with TLS on 1883)
 #   --user        System user to run as      (default: current user)
 #   --install-dir Installation directory     (default: /opt/mole)
 #   --uninstall   Remove mole service
@@ -38,6 +40,7 @@ USERNAME=""
 PASSWORD=""
 SHELL_BIN="/bin/bash"
 TLS=""
+TLS_PORT="8883"
 RUN_AS="${SUDO_USER:-$USER}"
 INSTALL_DIR="/opt/mole"
 UNINSTALL=0
@@ -54,6 +57,7 @@ while [[ $# -gt 0 ]]; do
         # strip surrounding quotes if passed with quotes
         --shell)       SHELL_BIN="$2";  shift 2 ;;
         --tls)         TLS="--tls";     shift   ;;
+        --tls-port)    TLS_PORT="$2";   shift 2 ;;
         --user)        RUN_AS="$2";     shift 2 ;;
         --install-dir) INSTALL_DIR="$2";shift 2 ;;
         --uninstall)   UNINSTALL=1;     shift   ;;
@@ -144,6 +148,7 @@ MOLE_USERNAME=${USERNAME}
 MOLE_PASSWORD=${PASSWORD}
 MOLE_SHELL=${SHELL_BIN}
 MOLE_TLS=${TLS}
+MOLE_TLS_PORT=${TLS_PORT}
 ENVEOF
 chmod 600 "$ENV_FILE"
 chown "$RUN_AS:$RUN_AS" "$ENV_FILE"
@@ -173,6 +178,7 @@ DEVICE_ID=${DEVICE_ID}
 USERNAME=${USERNAME}
 SHELL=${SHELL_BIN}
 TLS=${TLS}
+TLS_PORT=${TLS_PORT}
 EOF
 chown "$RUN_AS:$RUN_AS" "$CONFIG_FILE"
 chmod 600 "$CONFIG_FILE"
