@@ -25,6 +25,7 @@ Data goes with QoS 1 and a sequence number: a lost or reordered chunk closes the
 import argparse
 import json
 import logging
+import os
 import queue
 import socket
 import struct
@@ -360,7 +361,9 @@ def main():
     p.add_argument("--port", type=int, default=1883)
     p.add_argument("--username")
     p.add_argument("--password")
-    p.add_argument("--tls", action="store_true")
+    p.add_argument("--tls", action="store_true", help="Enable TLS (port 1883 changes to --tls-port)")
+    p.add_argument("--tls-port", type=int, default=int(os.environ.get("MOLE_TLS_PORT") or 8883),
+                   help="Port used with --tls when --port is left at 1883 (default: $MOLE_TLS_PORT or 8883; use 1883 for brokers with TLS on 1883)")
     p.add_argument("--device-id", required=True)
     p.add_argument("--allow", action="append", default=[], help="serve: host:port the clients may open (repeatable)")
     p.add_argument("-L", help="forward: local_port:remote_host:remote_port")
@@ -370,7 +373,7 @@ def main():
     if args.debug:
         logging.getLogger().setLevel(logging.DEBUG)
     if args.tls and args.port == 1883:
-        args.port = 8883
+        args.port = args.tls_port
     if args.mode == "serve":
         if not args.allow:
             p.error("serve needs at least one --allow host:port")

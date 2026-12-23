@@ -81,6 +81,14 @@ sudo bash install.sh \
   --password 'mypassword'
 ```
 
+With `--tls` the port 1883 changes to 8883. If the broker has TLS on port 1883 itself
+(no plain listener), add `--tls-port 1883` (or `MOLE_TLS_PORT=1883` in `/opt/mole/mole.env`).
+The CLI client and the tunnel take the same option and variable:
+
+```bash
+python3 client.py --broker mqtt.example.com --tls --tls-port 1883 --username myuser --password 'mypassword' --list
+```
+
 > **Note:** if your password contains `$`, `!`, or `#`, wrap it in single
 > quotes: `--password '$ecret#2025!'`
 
@@ -172,6 +180,7 @@ cmake --build build-arm --parallel $(nproc)
 | `--password`    | *(none)*      | MQTT password                   |
 | `--shell`       | `/bin/bash`   | Shell to expose                 |
 | `--tls`         | off           | Enable TLS                      |
+| `--tls-port`    | `8883`        | Port used with `--tls` when `--port` is 1883 (`1883` for brokers with TLS on 1883) |
 | `--user`        | current user  | System user the service runs as |
 | `--install-dir` | `/opt/mole`   | Installation directory          |
 | `--uninstall`   | —             | Remove the service              |

@@ -118,7 +118,10 @@ class MoleClient:
         client.subscribe(self._topic_out(), qos=0)
         client.subscribe(f"shell/{self.device_id}/control/announce/{self.session_id}", qos=1)
 
-    def _on_disconnect(self, client, userdata, rc, properties=None):
+    def _on_disconnect(self, client, userdata, *args):
+        # paho v1: (rc,)  paho v2: (flags, reason_code, properties)
+        rc = args[1] if len(args) >= 2 else args[0]
+        rc = getattr(rc, "value", rc)
         if self._running:
             sys.stdout.buffer.write(b"\r\n[mole: disconnected from broker]\r\n")
             sys.stdout.buffer.flush()
@@ -417,7 +420,10 @@ examples:
     parser.add_argument("--port", type=int, default=1883)
     parser.add_argument("--username", default=None)
     parser.add_argument("--password", default=None)
-    parser.add_argument("--tls", action="store_true")
+    parser.add_argument("--tls", action="store_true",
+                        help="Enable TLS (port 1883 changes to --tls-port)")
+    parser.add_argument("--tls-port", type=int, default=int(os.environ.get("MOLE_TLS_PORT") or 8883),
+                        help="Port used with --tls when --port is left at 1883 (default: $MOLE_TLS_PORT or 8883; use 1883 for brokers with TLS on 1883)")
     parser.add_argument("--device-id", default=None,
                         help="Remote device ID (required unless using --list)")
     parser.add_argument("--session-id", default=None,
@@ -432,7 +438,7 @@ examples:
                             format="%(asctime)s [CLIENT] %(levelname)s %(message)s")
 
     if args.tls and args.port == 1883:
-        args.port = 8883
+        args.port = args.tls_port
 
     if args.list:
         print(f"Scanning for devices on {args.broker}:{args.port} ...")
