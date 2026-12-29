@@ -525,7 +525,7 @@ def main():
                         help="MQTT password (default: $MOLE_PASSWORD; prefer the "
                              "variable, arguments are visible in ps)")
     parser.add_argument("--tls", action="store_true",
-                        help="Enable TLS (default port changes to 8883)")
+                        help="Enable TLS (the port stays as set by --port)")
     parser.add_argument("--shell", default="/bin/bash",
                         help="Shell to expose")
     parser.add_argument("--session-timeout", type=int, default=600,
@@ -537,9 +537,6 @@ def main():
 
     if args.debug:
         logging.getLogger().setLevel(logging.DEBUG)
-
-    if args.tls and args.port == 1883:
-        args.port = 8883
 
     log.info("Device ID: %s", args.device_id)
 

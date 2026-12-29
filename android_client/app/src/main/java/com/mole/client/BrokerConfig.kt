@@ -52,7 +52,7 @@ data class BrokerConfig(
             val tls = p.getBoolean("tls", false)
             return BrokerConfig(
                 host = p.getString("host", "") ?: "",
-                port = p.getString("port", null)?.trim()?.toIntOrNull() ?: if (tls) 8883 else 1883,
+                port = p.getString("port", null)?.trim()?.toIntOrNull() ?: 1883,
                 tls = tls,
                 tlsInsecure = p.getBoolean("tls_insecure", false),
                 username = p.getString("username", "") ?: "",

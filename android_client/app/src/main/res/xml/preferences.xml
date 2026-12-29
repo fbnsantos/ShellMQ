@@ -11,12 +11,12 @@
             app:key="port"
             app:title="Porta"
             app:defaultValue="1883"
-            app:dialogMessage="1883 (TCP) ou 8883 (TLS)"
+            app:dialogMessage="Por defeito 1883 (TCP ou TLS)"
             app:useSimpleSummaryProvider="true" />
         <SwitchPreferenceCompat
             app:key="tls"
             app:title="TLS"
-            app:summary="Ligação encriptada (normalmente porta 8883)"
+            app:summary="Ligação encriptada (usa a porta indicada acima)"
             app:defaultValue="false" />
         <SwitchPreferenceCompat
             app:key="tls_insecure"

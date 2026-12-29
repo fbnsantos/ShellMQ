@@ -369,8 +369,6 @@ def main():
     args = p.parse_args()
     if args.debug:
         logging.getLogger().setLevel(logging.DEBUG)
-    if args.tls and args.port == 1883:
-        args.port = 8883
     if args.mode == "serve":
         if not args.allow:
             p.error("serve needs at least one --allow host:port")

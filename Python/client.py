@@ -431,9 +431,6 @@ examples:
         logging.basicConfig(level=logging.DEBUG,
                             format="%(asctime)s [CLIENT] %(levelname)s %(message)s")
 
-    if args.tls and args.port == 1883:
-        args.port = 8883
-
     if args.list:
         print(f"Scanning for devices on {args.broker}:{args.port} ...")
         lister = DeviceLister(args.broker, args.port, args.username, args.password, args.tls)

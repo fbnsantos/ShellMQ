@@ -5,7 +5,7 @@ Native Android client for the mole servers (Python or C++). Same MQTT protocol a
 - **Automatic discovery** — subscribes to `shell/+/presence` while the main screen is open; devices appear/disappear live.
 - **Persistent settings** — broker host, port, TLS (optionally accepting self-signed certs), username/password, font size, mole PS1.
 - **Terminal** — xterm.js (bundled, works offline) in a WebView, with an extra-keys bar (ESC, CTRL, ALT, TAB, arrows, ^C…, A−/A+).
-- Connects over plain MQTT/TCP (1883) or TLS (8883) — no WebSockets listener needed on the broker.
+- Connects over plain MQTT/TCP or TLS (port 1883 by default for both) — no WebSockets listener needed on the broker.
 
 ## Build
 

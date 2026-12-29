@@ -318,14 +318,14 @@ Add `log_type all` to `mosquitto.conf` for more detail on why the broker drops a
 
 In production always use:
 
-1. **TLS on the broker** (port 8883 for MQTT, 9883 for WSS — tick **WSS** in the web client)
+1. **TLS on the broker** (port 1883 by default for MQTT, 9883 for WSS — tick **WSS** in the web client)
 2. **Authentication** via username/password or client certificates
 3. **ACLs on the broker** to restrict who can subscribe to `shell/#`
 
 Example `mosquitto.conf` with TLS:
 
 ```
-listener 8883
+listener 1883
 cafile /etc/mosquitto/ca.crt
 certfile /etc/mosquitto/server.crt
 keyfile /etc/mosquitto/server.key

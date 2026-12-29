@@ -778,8 +778,6 @@ static Config parse_args(int argc, char** argv)
         else { std::cerr << "Unknown option: " << arg << "\n"; exit(1); }
     }
 
-    if (cfg.tls && cfg.port == 1883) cfg.port = 8883;
-
     return cfg;
 }
 
